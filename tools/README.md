@@ -14,7 +14,7 @@ length-prefixed DXBC records found inside the uploaded sky_system.fxc.
 
 ## Requirements
 - Python 3.10+
-- For decompilation: Windows and `cmd_Decompiler.exe` from the verified [HLSLDecompiler 0.2 release](https://github.com/etnlgd/HLSLDecompiler/releases/tag/0.2). The tool accepts `-D` to decompile DXBC files.
+- For decompilation: Windows and `cmd_Decompiler.exe` from the verified [HLSLDecompiler 0.2 release](https://github.com/etnlgd/HLSLDecompiler/releases/tag/0.2). The tool accepts `-D` to decompile DXBC files and `-V` to run its post-decompilation validation pass.
 - For compiling edited HLSL: Microsoft FXC compiler. The exact profile and flags must be matched to the target game.
 
 ## Commands
