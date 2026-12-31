@@ -44,7 +44,7 @@ py tools/fxc_recover.py replace .\sky_system.fxc -o .\work\sky_system_test.fxc -
 ```
 
 The offset is the decimal DXBC signature offset shown in the manifest.
-Repeat --replace OFFSET=FILE for multiple replacements. (Remove the space after the equals sign in the example command when entering a real path.)
+Repeat --replace OFFSET=FILE for multiple replacements.
 
 ## Important limitations
 
