@@ -40,7 +40,7 @@ py tools/fxc_recover.py decompile .\sky_system.fxc --decompiler "C:\Tools\HLSLDe
 Replace one shader after compiling a replacement .cso:
 
 ```powershell
-py tools/fxc_recover.py replace .\sky_system.fxc -o .\work\sky_system_test.fxc --replace 1315=.\\work\\replacement.cso
+py tools/fxc_recover.py replace .\sky_system.fxc -o .\work\sky_system_test.fxc --replace 1315=.\work\replacement.cso
 ```
 
 The offset is the decimal DXBC signature offset shown in the manifest.
