@@ -97,6 +97,25 @@ def parse_dxbc(data: bytes, offset: int = 0, *, check_prefix: bool = False) -> d
 
         chunks.append(chunk)
 
+    # Chunk offsets must point to distinct, non-overlapping ranges after the
+    # complete offset table. A malformed table must not be accepted merely
+    # because each individual chunk happens to fit inside the container.
+    seen_ranges.sort()
+    for previous, current in zip(seen_ranges, seen_ranges[1:]):
+        if current[0] < previous[1]:
+            raise FxcError(
+                f"Overlapping DXBC chunks at 0x{offset:X}: "
+                f"0x{previous[0]:X}-0x{previous[1]:X} and "
+                f"0x{current[0]:X}-0x{current[1]:X}"
+            )
+
+    shader_chunks = [c for c in chunks if c["tag"] in ("SHDR", "SHEX")]
+    if len(shader_chunks) != 1:
+        raise FxcError(
+            f"Expected exactly one SHDR/SHEX chunk at 0x{offset:X}; "
+            f"found {len(shader_chunks)}"
+        )
+
     return {
         "offset": offset,
         "size": total_size,
@@ -272,12 +291,16 @@ def command_decompile(args: argparse.Namespace) -> int:
 
     failures = []
     for digest, shader_path in jobs:
+        hlsl_path = shader_path.with_suffix(".hlsl")
+        # Never mistake a stale output from an earlier run for a successful
+        # decompilation of the current DXBC file.
+        if hlsl_path.exists():
+            hlsl_path.unlink()
         result = subprocess.run(
             [str(exe), "-D", "-V", str(shader_path)],
             text=True, capture_output=True, check=False
         )
-        hlsl_path = shader_path.with_suffix(".hlsl")
-        if result.returncode != 0 or not hlsl_path.exists():
+        if result.returncode != 0 or not hlsl_path.is_file() or hlsl_path.stat().st_size == 0:
             failures.append({
                 "file": shader_path.name,
                 "returncode": result.returncode,
