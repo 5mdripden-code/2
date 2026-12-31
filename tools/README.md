@@ -1,0 +1,64 @@
+# FXC Recovery Tools
+
+This branch adds a safe inspector/extractor/decompiler/repacker for the
+length-prefixed DXBC records found inside the uploaded sky_system.fxc.
+
+## Safety rules
+- The source FXC is read-only.
+- Each DXBC record is checked against its internal size and the 4-byte outer size prefix immediately before the DXBC signature.
+- Extract mode writes one file per unique bytecode blob and records every original offset in extraction_manifest.json.
+- Decompile mode runs the external HLSLDecompiler against each unique blob.
+- Replace mode requires an explicit original offset and writes a new FXC.
+- Replacement shader stage and shader model must match the original.
+- The rebuilt FXC is rescanned before it is written.
+
+## Requirements
+- Python 3.10+
+- For decompilation: Windows and cmd_Decompiler.exe from [HLSLDecompiler release 0.2](https://github.com/etnlgd/HLSLDecompiler/releases/tag/0.2)
+- For compiling edited HLSL: Microsoft FXC compiler. The exact profile and flags must be matched to the target game.
+
+## Commands
+
+Inspect the file and write a manifest:
+
+```powershell
+py tools/fxc_recover.py inspect .\sky_system.fxc
+```
+
+Extract unique DXBC shaders:
+
+```powershell
+py tools/fxc_recover.py extract .\sky_system.fxc -o .\work\extracted
+```
+
+Decompile unique shaders:
+
+```powershell
+py tools/fxc_recover.py decompile .\sky_system.fxc --decompiler "C:\Tools\HLSLDecompiler\cmd_Decompiler.exe" -o .\work\decompiled
+```
+
+Replace one shader after compiling a replacement .cso:
+
+```powershell
+py tools/fxc_recover.py replace .\sky_system.fxc -o .\work\sky_system_test.fxc --replace 1315= .\work\replacement.cso
+```
+
+The offset is the decimal DXBC signature offset shown in the manifest.
+Repeat --replace OFFSET=FILE for multiple replacements. (Remove the space after the equals sign in the example command when entering a real path.)
+
+## Important limitations
+
+DXBC decompilation reconstructs editable shader code from compiled bytecode;
+it does not restore original comments, macros, variable names, or source layout.
+Treat the result as recovered/approximate HLSL, not the original source.
+
+A successful DXBC repack is not proof that the game accepts the modified FXC.
+The RAGE container metadata and runtime expectations still need validation in a
+controlled FiveM/GTA test. Do not deploy an untested output.
+
+## Current uploaded file
+
+The uploaded sky_system.fxc was structurally inspected through its public
+GitHub blob. The observed inventory was 112 valid embedded DXBC records,
+with 23 unique bytecode blobs. Run the tool locally against the file to
+produce the extracted files and HLSL outputs.
