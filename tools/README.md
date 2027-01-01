@@ -62,3 +62,21 @@ The uploaded sky_system.fxc was structurally inspected through its public
 GitHub blob. The observed inventory was 112 valid embedded DXBC records,
 with 23 unique bytecode blobs. Run the tool locally against the file to
 produce the extracted files and HLSL outputs.
+
+
+## Additional named template archive (TEMPLATE.zip)
+
+A later supplied archive was inspected separately. It contains a 787,148-byte
+`TEMPLATE/sky_system.fxc` plus 112 named `.cso` files. All 112 named CSOs
+match an embedded DXBC record in that template FXC by exact SHA-256 bytecode
+comparison. The template contains 59 pixel and 53 vertex records, with 36
+unique bytecode blobs.
+
+Template FXC SHA-256:
+`4dd7ae077cebe1328932d13c4e50f96d313b3b8054b22d1d01d735b24f4a7728`
+
+**Do not reuse offsets across different FXC files.** This 787 KB template is
+not the previously inspected 14.8 MB `sky_system.fxc`: the earlier file had
+23 unique bytecode blobs, while this template has 36. Their record layouts
+and offsets must be treated independently. The named CSO-to-offset map was
+generated from exact bytecode matches against this template archive.
